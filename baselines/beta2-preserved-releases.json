@@ -1,0 +1,332 @@
+[
+  {
+    "repo": "pos-desktop-updates",
+    "route": "latest",
+    "id": 428417992,
+    "tag": "v0.0.13",
+    "target": "f67c564a8ec24dbe2fe522d622dad13437c376a3",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "channel-transitions.json",
+        "id": 689973667,
+        "size": 2175,
+        "digest": "sha256:8f9d1e518bce02ae7564cc23edfc742761b80e13feb1866486d860f57b20a7c8"
+      },
+      {
+        "name": "channel-transitions.sig",
+        "id": 689973692,
+        "size": 344,
+        "digest": "sha256:b9af0ccf6f82c9549fb628eb01dd61b447a1403b1a619a02e97415b32f2c7bad"
+      },
+      {
+        "name": "deployment-inventory.json",
+        "id": 689973706,
+        "size": 11202,
+        "digest": "sha256:4f3b41f28a6bf4ede11487880c46d6bd9048bc1bc1d4c511426cb9e7e08e1fb4"
+      },
+      {
+        "name": "release-notes.md",
+        "id": 689973744,
+        "size": 1088,
+        "digest": "sha256:009fa91ea52c035bdbfae9be1207654038df9059f22785a36a9396b95a7f9706"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": 689973764,
+        "size": 1847,
+        "digest": "sha256:f7269afe68130e426746fb0e0a3cb0196b9610d1c2177a55ba699cd6e8920da8"
+      },
+      {
+        "name": "source-provenance.json",
+        "id": 689973734,
+        "size": 913,
+        "digest": "sha256:acdf424761127577cdf54e271b6e8b7ec16a153c63181d12b6857c66305ca785"
+      },
+      {
+        "name": "transition-0.0.12-beta.1-to-stable-0.0.13-delta.json",
+        "id": 689973992,
+        "size": 26021,
+        "digest": "sha256:459725c6d51fd4c48c4b0729c532e974ce7099e6713a3d28fc9bd57e9697a6b3"
+      },
+      {
+        "name": "transition-0.0.12-beta.1-to-stable-0.0.13-delta.sig",
+        "id": 689974018,
+        "size": 344,
+        "digest": "sha256:41607ac182ddd30a7ab6cd1360f34c84b2072e95b94a6732a6de93c250bdf0ac"
+      },
+      {
+        "name": "transition-0.0.12-beta.1-to-stable-0.0.13-delta.zip",
+        "id": 689974046,
+        "size": 46894330,
+        "digest": "sha256:281eb527b79e604a548a6e7159608756abf169489793b7caa515bb7dd10ecf25"
+      },
+      {
+        "name": "transition-0.0.12-beta.1-to-stable-0.0.13-full.json",
+        "id": 689974106,
+        "size": 37952,
+        "digest": "sha256:1455e574484f571ae8bc4818d5826659173601bc25cbc6bb96f06b161d74d3ef"
+      },
+      {
+        "name": "transition-0.0.12-beta.1-to-stable-0.0.13-full.sig",
+        "id": 689974132,
+        "size": 344,
+        "digest": "sha256:44d467bdfbc8513f3ad1d35a8e05764b5e032ed8239225afb736e48d2ccfdce3"
+      },
+      {
+        "name": "transition-0.0.12-beta.1-to-stable-0.0.13-full.zip",
+        "id": 689974153,
+        "size": 47552555,
+        "digest": "sha256:eae4b2ff0c29770657cb27fc1aa97d9e574c23b3aca01304958dae21b5698397"
+      },
+      {
+        "name": "transition-0.0.13-to-beta-0.0.12-beta.1-delta.json",
+        "id": 689973778,
+        "size": 26026,
+        "digest": "sha256:041e355c5276ff4fa406fd2955e1387b15f19864ae5d5aedbe4672f40d9f7fff"
+      },
+      {
+        "name": "transition-0.0.13-to-beta-0.0.12-beta.1-delta.sig",
+        "id": 689973798,
+        "size": 344,
+        "digest": "sha256:a8938094da60faf0ebd25e3b12985551954792afa26507c35cf17f9baf9c917e"
+      },
+      {
+        "name": "transition-0.0.13-to-beta-0.0.12-beta.1-delta.zip",
+        "id": 689973823,
+        "size": 46888707,
+        "digest": "sha256:7d7028ec6089bb4ae0955b7a002b45933172bfa54a13922e527a9e7a1240eb1f"
+      },
+      {
+        "name": "transition-0.0.13-to-beta-0.0.12-beta.1-full.json",
+        "id": 689973894,
+        "size": 37957,
+        "digest": "sha256:36b448bbdad0a29ab93dde9d05bac3fee99b86a82963b29786acfafa00de217f"
+      },
+      {
+        "name": "transition-0.0.13-to-beta-0.0.12-beta.1-full.sig",
+        "id": 689973905,
+        "size": 344,
+        "digest": "sha256:647ff48969da86072dbfd12f0b70b35196e541223ce49c603afdbabcad16975f"
+      },
+      {
+        "name": "transition-0.0.13-to-beta-0.0.12-beta.1-full.zip",
+        "id": 689973937,
+        "size": 47546932,
+        "digest": "sha256:36ba8697b5775866e4004a567b8f8a63cbcdfe5f6be6445dd2bf59ce6049aa53"
+      }
+    ],
+    "tag_object": {
+      "sha": "f67c564a8ec24dbe2fe522d622dad13437c376a3",
+      "type": "commit",
+      "url": "https://api.github.com/repos/ABDO-TECK/pos-desktop-updates/git/commits/f67c564a8ec24dbe2fe522d622dad13437c376a3"
+    }
+  },
+  {
+    "repo": "pos-desktop",
+    "route": "latest",
+    "id": 453073409,
+    "tag": "v0.0.14",
+    "target": "cee698f8b5d2cb8577a485f9a07330184986e9a5",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "deployment-inventory.json",
+        "id": 772989318,
+        "size": 11202,
+        "digest": "sha256:1d65fabbc8ec83c7786bb94fd530f587e5065a6bd0b78139ac4a4f63af7fa0fd"
+      },
+      {
+        "name": "latest.yml",
+        "id": 772989355,
+        "size": 354,
+        "digest": "sha256:a8d077316e51384af70fc132360126430e2be2f0d082a961ca656252e4a2b4de"
+      },
+      {
+        "name": "POS-Desktop-Setup-0.0.14.exe",
+        "id": 772988567,
+        "size": 322747384,
+        "digest": "sha256:d496b8224159cc29224b761334b57e64a699d380568a1fa408bf3958fb8fdc50"
+      },
+      {
+        "name": "POS-Desktop-Setup-0.0.14.exe.blockmap",
+        "id": 772989246,
+        "size": 335624,
+        "digest": "sha256:442dcc2fb44deeec3e5d66305ec6dd75d73168c2857b25ce91173de11edcd711"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": 772989290,
+        "size": 368,
+        "digest": "sha256:2f765297c91cc0a133f29f6976c8e4fbb60f04ae04cdd5c9bf96fa0a5dabbd44"
+      }
+    ],
+    "tag_object": {
+      "sha": "cee698f8b5d2cb8577a485f9a07330184986e9a5",
+      "type": "commit",
+      "url": "https://api.github.com/repos/ABDO-TECK/pos-desktop/git/commits/cee698f8b5d2cb8577a485f9a07330184986e9a5"
+    }
+  },
+  {
+    "repo": "pos-desktop-updates",
+    "route": "tags/v0.0.15-beta.1",
+    "id": 460797291,
+    "tag": "v0.0.15-beta.1",
+    "target": "584e568ee082ecb48c4d89d7464424e9e9366241",
+    "draft": false,
+    "prerelease": true,
+    "assets": [
+      {
+        "name": "channel-transitions.json",
+        "id": 801071801,
+        "size": 2182,
+        "digest": "sha256:0e3618a219722502f43f8cc11f4c93e9595e0cdb9eaf437689e5ae9a8b52c1df"
+      },
+      {
+        "name": "channel-transitions.sig",
+        "id": 801071800,
+        "size": 344,
+        "digest": "sha256:5647f244bde6a293ea9f5582f8406de718018e4ffee2765674c44e16280f94a3"
+      },
+      {
+        "name": "delta-0.0.14-to-0.0.15-beta.1.zip",
+        "id": 801071806,
+        "size": 47138049,
+        "digest": "sha256:e7d96987da2e65636ce8052a4d6e8b78bf6133a973273e1931a8a9478f553607"
+      },
+      {
+        "name": "delta.zip",
+        "id": 801071799,
+        "size": 47138049,
+        "digest": "sha256:e7d96987da2e65636ce8052a4d6e8b78bf6133a973273e1931a8a9478f553607"
+      },
+      {
+        "name": "deployment-inventory.json",
+        "id": 801071842,
+        "size": 11209,
+        "digest": "sha256:ba6de0fb58dfd2acac121314c761eea797fb6b46871e2c48bf85d46339517cbe"
+      },
+      {
+        "name": "manifest-0.0.14.json",
+        "id": 801071841,
+        "size": 12289,
+        "digest": "sha256:1ee2d8d0b66cb330c7cd43dd4b3a4b86b3c47a2d7f5b49efb51c34c5f3a6cd33"
+      },
+      {
+        "name": "manifest-0.0.14.sig",
+        "id": 801071845,
+        "size": 344,
+        "digest": "sha256:a9f75a50e7a8dee0da294afe31231bc0588cd49ac32ed93c6e40cb405707f7fb"
+      },
+      {
+        "name": "manifest.json",
+        "id": 801071880,
+        "size": 12289,
+        "digest": "sha256:1ee2d8d0b66cb330c7cd43dd4b3a4b86b3c47a2d7f5b49efb51c34c5f3a6cd33"
+      },
+      {
+        "name": "manifest.sig",
+        "id": 801071883,
+        "size": 344,
+        "digest": "sha256:a9f75a50e7a8dee0da294afe31231bc0588cd49ac32ed93c6e40cb405707f7fb"
+      },
+      {
+        "name": "release-notes.md",
+        "id": 801071884,
+        "size": 983,
+        "digest": "sha256:36789df19897b122cf2a8684d60b38a270e3ff98d5216ff8e3ccdbf6b03a7884"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": 801071803,
+        "size": 2355,
+        "digest": "sha256:f141f6093488853a6a6634a3ba6f00b13a2008db88a592c18a416db28337bd1d"
+      },
+      {
+        "name": "source-provenance.json",
+        "id": 801071909,
+        "size": 519,
+        "digest": "sha256:2026795d0c4763bafa1d957c2a595e26c9355dcdf7ec48a752b00e50b0f3570c"
+      },
+      {
+        "name": "transition-0.0.14-to-beta-0.0.15-beta.1-delta.json",
+        "id": 801071939,
+        "size": 29431,
+        "digest": "sha256:a9f1cea2d61e8fdf595d75b8899a8dd4fa994a3b940358e3974967dfc4788464"
+      },
+      {
+        "name": "transition-0.0.14-to-beta-0.0.15-beta.1-delta.sig",
+        "id": 801071919,
+        "size": 344,
+        "digest": "sha256:63f6578b2b9836060cbcd74dbfd3ac59a44d5f1539948823818ba5b1855a078b"
+      },
+      {
+        "name": "transition-0.0.14-to-beta-0.0.15-beta.1-delta.zip",
+        "id": 801071956,
+        "size": 47138049,
+        "digest": "sha256:e7d96987da2e65636ce8052a4d6e8b78bf6133a973273e1931a8a9478f553607"
+      },
+      {
+        "name": "transition-0.0.14-to-beta-0.0.15-beta.1-full.json",
+        "id": 801071959,
+        "size": 38591,
+        "digest": "sha256:eb662a8e45bd6f0e2086ecb4df7a3e4e88cb140785b760fdc700f32a54722fc5"
+      },
+      {
+        "name": "transition-0.0.14-to-beta-0.0.15-beta.1-full.sig",
+        "id": 801071971,
+        "size": 344,
+        "digest": "sha256:1febe0a24c4f637d7466252f3a3f78ce4f2235cdb6fa19ba31b57163eb3cfbfd"
+      },
+      {
+        "name": "transition-0.0.14-to-beta-0.0.15-beta.1-full.zip",
+        "id": 801071970,
+        "size": 47688727,
+        "digest": "sha256:38a28fc01817d7acd15ac67b0bf99d2a82276865833e9760edbc1f7e913b4bf6"
+      },
+      {
+        "name": "transition-0.0.15-beta.1-to-stable-0.0.14-delta.json",
+        "id": 801071982,
+        "size": 29418,
+        "digest": "sha256:82e94fb2ac6f1199513b286fc3d37aa276dd3b495cc6526247f7a2dda6e9a8ba"
+      },
+      {
+        "name": "transition-0.0.15-beta.1-to-stable-0.0.14-delta.sig",
+        "id": 801071988,
+        "size": 344,
+        "digest": "sha256:f9e593d5fb88907348321b87dfe51bfbfd0fe746963a80438c1e8a41d85fb6c9"
+      },
+      {
+        "name": "transition-0.0.15-beta.1-to-stable-0.0.14-delta.zip",
+        "id": 801072015,
+        "size": 47140292,
+        "digest": "sha256:8e88683e4c0135aae8c190e09c1b9a11f1a8d352676c798c17fdaa34557c8567"
+      },
+      {
+        "name": "transition-0.0.15-beta.1-to-stable-0.0.14-full.json",
+        "id": 801072025,
+        "size": 38578,
+        "digest": "sha256:c501bc6ff597fdc63bcfc545aaaed8b7c90f3fd3adf4cf060eb1cea1037a51de"
+      },
+      {
+        "name": "transition-0.0.15-beta.1-to-stable-0.0.14-full.sig",
+        "id": 801072035,
+        "size": 344,
+        "digest": "sha256:7bbc76088bd83efe6f084f3eae93a43e0092839edcc7dec295be8d7c652bd9a5"
+      },
+      {
+        "name": "transition-0.0.15-beta.1-to-stable-0.0.14-full.zip",
+        "id": 801072066,
+        "size": 47690970,
+        "digest": "sha256:44272b1274e05a1b428488cfa3f4e76a4747f33c5963b81426a38870f4ae391e"
+      }
+    ],
+    "tag_object": {
+      "sha": "584e568ee082ecb48c4d89d7464424e9e9366241",
+      "type": "commit",
+      "url": "https://api.github.com/repos/ABDO-TECK/pos-desktop-updates/git/commits/584e568ee082ecb48c4d89d7464424e9e9366241"
+    }
+  }
+]

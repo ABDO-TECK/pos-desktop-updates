@@ -1,20 +1,18 @@
-name: Signed delta release
+name: Signed beta.2 delta release
+run-name: Beta.2 ${{ inputs.operation }}
+
 on:
   workflow_dispatch:
     inputs:
-      source_ref:
-        description: Reviewed POS Desktop beta source commit SHA
+      operation:
+        description: Stage a signed candidate, verify the accepted artifact, publish it, or recheck the public release
+        type: choice
+        options: [stage, dry-run, publish, verify-public]
+        default: stage
         required: true
-      tag:
-        description: Beta release tag
-        required: true
-        default: v0.0.15-beta.1
-      publish:
-        description: Verify the already published beta against its accepted stage
-        type: boolean
-        default: false
       stage_run_id:
-        description: Successful stage run ID for public verification
+        description: Approved stage run ID for dry-run, publish and public verification
+        type: string
         required: false
 
 permissions:
@@ -22,53 +20,45 @@ permissions:
   actions: read
 
 concurrency:
-  group: beta-0.0.15-release
+  group: beta-0.0.15-beta.2-release
   cancel-in-progress: false
 
 env:
-  SOURCE_SHA: ${{ inputs.source_ref }}
-  BETA_TAG: ${{ inputs.tag }}
-  STAGED_WORKFLOW_SHA: 584e568ee082ecb48c4d89d7464424e9e9366241
+  SOURCE_SHA: '0d49de5e0f92a68e5ee4862b28466247e68f0bdf'
 
 jobs:
   guard:
+    name: Verify release identity and permissions
     runs-on: ubuntu-latest
     steps:
-      - name: Verify beta and staging inputs
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify the guarded dispatch
         env:
           GH_TOKEN: ${{ github.token }}
+          OPERATION: ${{ inputs.operation }}
           STAGE_RUN_ID: ${{ inputs.stage_run_id }}
-          PUBLISH: ${{ inputs.publish }}
         run: |
           set -euo pipefail
           [[ "$GITHUB_REPOSITORY" == 'ABDO-TECK/pos-desktop-updates' ]]
-          [[ "$GITHUB_REF" == 'refs/heads/codex/beta-0.0.15-release' ]]
-          [[ "$BETA_TAG" == 'v0.0.15-beta.1' ]]
-          [[ "$SOURCE_SHA" == '1cade27190cc7ed81456a86a174fc6f35f46ae62' ]]
-          if [[ "$PUBLISH" == true ]]; then
-            [[ "$STAGE_RUN_ID" == 45983874931 ]]
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGE_RUN_ID" |
-              jq -e --arg sha "$STAGED_WORKFLOW_SHA" \
-                '.path == ".github/workflows/delta-release.yml" and .head_branch == "codex/beta-0.0.15-release" and
-                 .head_sha == $sha and .event == "workflow_dispatch" and .conclusion == "success" and
-                 .head_repository.full_name == "ABDO-TECK/pos-desktop-updates"'
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGE_RUN_ID/jobs" |
-              jq -e '[.jobs[] | select(.name == "Build, sign, and verify on Windows" and .conclusion == "success")] | length == 1'
-            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15190857768" |
-              jq -e --arg sha "$STAGED_WORKFLOW_SHA" \
-                '.name == "beta15-signed-release" and .workflow_run.id == 45983874931 and
-                 .workflow_run.head_sha == $sha and .expired == false and
-                 .digest == "sha256:a4fc05988d1143e2d99754c660a075daec291b94452c6ce4908b12138d2b0e76"'
-          else
+          [[ "$GITHUB_REF" == 'refs/heads/codex/beta-0.0.15-beta.2-release' ]]
+          [[ "$GITHUB_ACTOR_ID" == 201360260 && "$GITHUB_TRIGGERING_ACTOR" == 'ABDO-TECK' ]]
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ && "$SOURCE_SHA" != 0000000000000000000000000000000000000000 ]]
+          gh api "repos/ABDO-TECK/pos-desktop/commits/$SOURCE_SHA" | jq -e --arg sha "$SOURCE_SHA" '.sha == $sha' > /dev/null
+          if [[ "$OPERATION" == stage ]]; then
             [[ -z "$STAGE_RUN_ID" ]]
+            node scripts/verify-beta2-release.mjs preflight
+          else
+            node scripts/verify-beta2-release.mjs check-promotion - "$STAGE_RUN_ID"
           fi
 
   stage:
-    name: Build, sign, and verify on Windows
+    name: Stage signed beta.2 and verify on Windows
     needs: guard
-    if: '!inputs.publish'
+    if: inputs.operation == 'stage'
     runs-on: windows-latest
-    timeout-minutes: 55
+    timeout-minutes: 100
     defaults:
       run:
         shell: pwsh
@@ -81,7 +71,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: ABDO-TECK/pos-desktop
-          ref: ${{ inputs.source_ref }}
+          ref: ${{ env.SOURCE_SHA }}
           path: source
           fetch-depth: 0
           persist-credentials: false
@@ -97,91 +87,120 @@ jobs:
           php-version: '8.2'
           extensions: pdo_mysql, pdo_sqlite, mysqli, gd, mbstring, dom, xml, xmlwriter, zip, openssl, phar, sqlite3, curl
           coverage: none
-      - name: Build the exact merged application payload
+      - name: Install the locked toolchain and verify updater regressions
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -cne $env:SOURCE_SHA) { throw 'Reviewed source SHA differs from checkout.' }
           npm ci
           npm --prefix frontend ci
           composer install --working-dir=backend --no-dev --no-interaction --prefer-dist --no-progress
           npm --prefix frontend run typecheck
-          npm run frontend:build
-          npm run build:phar
-          php scripts/verify-phar-runtime.php
           php scripts/verify-release-channels.php
           node scripts/verify-update-channel-policy.cjs
           php scripts/verify-transition-manifest.php
           php scripts/verify-channel-transition-builder.php
-          node scripts/verify-channel-transition-flow.mjs
-          node scripts/verify-transition-receipt-http.mjs
           php scripts/verify-shell-release-delivery.php
-          node scripts/verify-admin-update-ui.mjs
-      - name: Verify the published Setup and compare the actual MariaDB contracts
-        run: ../tooling/scripts/stage-beta15.ps1 -Phase Prepare
-      - name: Sign exact 0.0.14 and beta application inventories and packages
+      - name: Prepare the exact beta.1 and beta.2 products and measure data compatibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/stage-beta2-shell.ps1 -Phase Prepare
+      - name: Observe the original signed beta.1 on an installed Setup 0.0.14
+        run: ./scripts/verify-beta2-update-ui.ps1 -Mode source -SourceAssets (Join-Path $env:RUNNER_TEMP 'shell-release-a44773e9675841a3be53781c0c4d2ffb/beta1-assets')
+      - name: Sign the canonical and binary packages
         env:
           UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_PRIVATE_KEY }}
-        run: ../tooling/scripts/stage-beta15.ps1 -Phase Sign
-      - name: Freeze the signed release asset digests
-        run: node ../tooling/scripts/verify-beta15-release.mjs freeze release-assets $env:GITHUB_RUN_ID
-      - name: Verify the signed release in the installed Setup 0.0.14 UI
-        run: ./scripts/verify-beta15-channel-ui.ps1 -Mode staged -ReleaseAssets release-assets
-      - name: Verify the accepted bytes match the signed stage
-        run: node ../tooling/scripts/verify-beta15-release.mjs verify release-assets $env:GITHUB_RUN_ID
+        run: ./scripts/stage-beta2-shell.ps1 -Phase Sign
+      - name: Sign compatible stable and beta app transitions for the retained shell
+        env:
+          UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_PRIVATE_KEY }}
+        run: ../tooling/scripts/stage-beta2-channel-carrier.ps1
+      - name: Verify production signatures, catalog selection, and exact release bytes
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          node ../tooling/scripts/verify-beta2-release.mjs freeze release-assets $env:GITHUB_RUN_ID
+          php ../tooling/scripts/verify-beta2-catalog.php release-assets (Join-Path $env:RUNNER_TEMP 'setup14-shell/deployment-inventory.json')
+      - name: Apply the staged beta.2 from the installed Update Center
+        run: ./scripts/verify-beta2-update-ui.ps1 -Mode staged -CandidateAssets release-assets -SourceAssets (Join-Path $env:RUNNER_TEMP 'shell-release-a44773e9675841a3be53781c0c4d2ffb/beta1-assets')
+      - name: Verify the staged evidence and immutable accepted assets
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          node ../tooling/scripts/verify-beta2-release.mjs verify release-assets $env:GITHUB_RUN_ID
+          node ../tooling/scripts/verify-beta2-ui-evidence.mjs staged (Join-Path $env:RUNNER_TEMP 'beta2-channel-staged/evidence/acceptance.json') release-assets
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: beta15-signed-release
+          name: beta2-signed-release
           path: source/release-assets/*
           if-no-files-found: error
           compression-level: 0
-          retention-days: 14
+          retention-days: 30
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: beta15-staged-evidence
+          name: beta2-staged-evidence
           path: |
             ${{ runner.temp }}/setup14-shell/evidence
-            ${{ runner.temp }}/shell-release-a44773e9675841a3be53781c0c4d2ffa/evidence
-            ${{ runner.temp }}/beta15-channel-staged/evidence
+            ${{ runner.temp }}/shell-release-a44773e9675841a3be53781c0c4d2ffb/evidence
+            ${{ runner.temp }}/beta2-channel-source/evidence
+            ${{ runner.temp }}/beta2-channel-source/diagnostics
+            ${{ runner.temp }}/beta2-channel-staged/evidence
+            ${{ runner.temp }}/beta2-channel-staged/diagnostics
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30
 
-  verify-public:
-    name: Verify public beta release bytes
+  dry-run:
+    name: Dry-run promotion with read-only access
     needs: guard
-    if: inputs.publish
+    if: inputs.operation == 'dry-run'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: beta15-signed-release
+          name: beta2-signed-release
           repository: ABDO-TECK/pos-desktop-updates
           run-id: ${{ inputs.stage_run_id }}
           github-token: ${{ github.token }}
           path: release-assets
-      - name: Verify each public beta asset against the accepted stage
+      - name: Verify every accepted byte and check the existing public pointers
         env:
           GH_TOKEN: ${{ github.token }}
           STAGE_RUN_ID: ${{ inputs.stage_run_id }}
-        run: node scripts/verify-beta15-release.mjs public release-assets "$STAGE_RUN_ID" public-assets
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        run: node scripts/verify-beta2-release.mjs dry-run release-assets "$STAGE_RUN_ID"
+
+  publish:
+    name: Publish the exact accepted beta.2
+    needs: guard
+    if: inputs.operation == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          name: beta15-public-checksums
-          path: public-assets/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 14
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: beta2-signed-release
+          repository: ABDO-TECK/pos-desktop-updates
+          run-id: ${{ inputs.stage_run_id }}
+          github-token: ${{ github.token }}
+          path: release-assets
+      - name: Verify accepted bytes, publish the draft as a prerelease, and verify the public copies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGE_RUN_ID: ${{ inputs.stage_run_id }}
+        run: node scripts/verify-beta2-release.mjs publish release-assets "$STAGE_RUN_ID" public-assets
 
   live:
-    name: Verify the real public beta in Setup 0.0.14
-    needs: verify-public
+    name: Verify the public beta.2 in the installed Update Center
+    needs: [guard, publish]
+    if: always() && needs.guard.result == 'success' && (needs.publish.result == 'success' || inputs.operation == 'verify-public')
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     defaults:
       run:
         shell: pwsh
@@ -189,8 +208,12 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          path: tooling
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
           repository: ABDO-TECK/pos-desktop
-          ref: fd0402630d571be40746a94be8fb3558eb6c2005
+          ref: ${{ env.SOURCE_SHA }}
           path: source
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -198,31 +221,27 @@ jobs:
           node-version: 22
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: beta15-public-checksums
-          path: public-checksums
-      - name: Verify published checksums and prepare signed public assets
+          name: beta2-signed-release
+          repository: ABDO-TECK/pos-desktop-updates
+          run-id: ${{ inputs.stage_run_id }}
+          github-token: ${{ github.token }}
+          path: source/release-assets
+      - name: Verify all public release downloads against the accepted artifact
         env:
           GH_TOKEN: ${{ github.token }}
+          STAGE_RUN_ID: ${{ inputs.stage_run_id }}
+        run: node ../tooling/scripts/verify-beta2-release.mjs public release-assets $env:STAGE_RUN_ID public-assets
+      - name: Apply beta.2 through the real public feed and verify installed evidence
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          gh release download $env:BETA_TAG --repo ABDO-TECK/pos-desktop-updates --pattern '*' --dir release-assets
-          $publicChecksum = (Get-FileHash -LiteralPath 'release-assets/SHA256SUMS.txt').Hash
-          $acceptedChecksum = (Get-FileHash -LiteralPath '../public-checksums/SHA256SUMS.txt').Hash
-          if ($publicChecksum -cne $acceptedChecksum) { throw 'Public checksum file changed.' }
-          foreach ($record in Get-Content -LiteralPath 'release-assets/SHA256SUMS.txt') {
-            if ($record -cnotmatch '^([a-f0-9]{64})  ([A-Za-z0-9._-]+)$') { throw 'Invalid checksum record.' }
-            $hash = (Get-FileHash -LiteralPath (Join-Path 'release-assets' $Matches[2])).Hash.ToLowerInvariant()
-            if ($hash -cne $Matches[1]) { throw 'Public asset differs from the accepted bytes.' }
-          }
-      - name: Exercise the public beta transition through the installed Update Center
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          ./scripts/verify-setup13-shell-baseline.ps1 -BinaryAcceptance
-          ./scripts/verify-beta15-channel-ui.ps1 -Mode live -ReleaseAssets release-assets
+          ./scripts/verify-beta2-update-ui.ps1 -Mode live -CandidateAssets public-assets
+          node ../tooling/scripts/verify-beta2-ui-evidence.mjs live (Join-Path $env:RUNNER_TEMP 'beta2-channel-live/evidence/acceptance.json') public-assets
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: beta15-public-evidence
-          path: ${{ runner.temp }}/beta15-channel-live/evidence
+          name: beta2-public-evidence
+          path: |
+            ${{ runner.temp }}/beta2-channel-live/evidence
+            ${{ runner.temp }}/beta2-channel-live/diagnostics
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30
