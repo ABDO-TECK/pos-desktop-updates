@@ -302,7 +302,10 @@ if (mode === 'dry-run') {
   console.log('The approved artifact is ready for read-only promotion verification.');
   process.exit(0);
 }
-let release = betaRelease();
+const releasesEndpoint = 'repos/' + repository + '/releases';
+if (approval.release_id !== undefined) assert.match(approval.release_id, /^[1-9][0-9]*$/);
+let release = approval.release_id ? api(releasesEndpoint + '/' + approval.release_id) : betaRelease();
+if (approval.release_id) assert.equal(String(release.id), approval.release_id);
 if (mode === 'publish') {
   const existingTagRef = betaTag();
   if (existingTagRef) assert.deepEqual(existingTagRef, tagObject);
@@ -311,16 +314,17 @@ if (mode === 'publish') {
     const repo = api('repos/' + repository);
     const defaultHead = api('repos/' + repository + '/git/ref/heads/' + repo.default_branch);
     assert.deepEqual(defaultHead.object, tagObject, 'The approved feed tag target differs from the default branch head.');
-    gh(['release', 'create', tag, '--repo', repository, '--draft', '--prerelease', '--latest=false',
-      '--target', publishSha, '--title', title, '--notes-file', path.join(assetsRoot, notesName)]);
-    release = betaRelease();
-    assert(release && release.draft, 'Could not find the expected beta.2 draft.');
+    release = api(releasesEndpoint, ['--method', 'POST', '-f', 'tag_name=' + tag,
+      '-f', 'target_commitish=' + publishSha, '-f', 'name=' + title, '-f', 'body=' + read(notesName).toString(),
+      '-F', 'draft=true', '-F', 'prerelease=true', '-f', 'make_latest=false']);
   }
   if (release.draft) {
     const uploaded = verifyRelease(release, true, false);
-    const pending = required.filter(name => !uploaded.has(name)).map(name => path.join(assetsRoot, name));
-    if (pending.length > 0) gh(['release', 'upload', tag, '--repo', repository, ...pending]);
-    const endpoint = 'repos/' + repository + '/releases/' + release.id;
+    const endpoint = releasesEndpoint + '/' + release.id;
+    for (const name of required.filter(name => !uploaded.has(name))) {
+      const upload = 'https://uploads.github.com/' + endpoint + '/assets?name=' + encodeURIComponent(name);
+      api(upload, ['--method', 'POST', '-H', 'Content-Type: application/octet-stream', '--input', path.join(assetsRoot, name)]);
+    }
     verifyRelease(api(endpoint), true, true);
     existingReleases();
     gh(['api', '--method', 'PATCH', endpoint, '-F', 'draft=false', '-F', 'prerelease=true', '-f', 'make_latest=false']);

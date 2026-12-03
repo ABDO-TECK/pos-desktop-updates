@@ -7,5 +7,6 @@
   "checksums_sha256": "2f582d5896236b94a3e2d48e0299083919109115f33a5776b870e22968c89456",
   "dry_run_id": "47167720427",
   "dry_run_workflow_sha": "602b0c91262657d4810f0f8e29866e51042ecff5",
-  "release_target_sha": "f67c564a8ec24dbe2fe522d622dad13437c376a3"
+  "release_target_sha": "f67c564a8ec24dbe2fe522d622dad13437c376a3",
+  "release_id": "468138933"
 }
