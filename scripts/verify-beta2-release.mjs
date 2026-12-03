@@ -266,14 +266,17 @@ if (localStage) process.exit(0);
 
 assert.equal(assets.get(checksumName).sha256, approval.checksums_sha256);
 existingReleases();
-const tagObject = { type: 'commit', sha: producerSha, url: 'https://api.github.com/repos/' + repository + '/git/commits/' + producerSha };
+// The feed tag records publication; source-provenance.json still records the artifact producer.
+const publishSha = approval.release_target_sha;
+assert.match(publishSha, /^[a-f0-9]{40}$/);
+const tagObject = { type: 'commit', sha: publishSha, url: 'https://api.github.com/repos/' + repository + '/git/commits/' + publishSha };
 const title = 'POS Desktop v' + target;
 const normalizedNotes = text => text.replaceAll('\r\n', '\n').trimEnd();
 
 function verifyRelease(release, draft, complete) {
   assert.equal(release.tag_name, tag);
   assert.equal(release.name, title);
-  assert.equal(release.target_commitish, producerSha);
+  assert.equal(release.target_commitish, publishSha);
   assert.equal(release.draft, draft);
   assert.equal(release.prerelease, true);
   assert.equal(normalizedNotes(release.body), normalizedNotes(read(notesName).toString()));
@@ -305,8 +308,11 @@ if (mode === 'publish') {
   if (existingTagRef) assert.deepEqual(existingTagRef, tagObject);
   if (!release) {
     assert(!existingTagRef, 'Beta.2 tag already exists without a release.');
+    const repo = api('repos/' + repository);
+    const defaultHead = api('repos/' + repository + '/git/ref/heads/' + repo.default_branch);
+    assert.deepEqual(defaultHead.object, tagObject, 'The approved feed tag target differs from the default branch head.');
     gh(['release', 'create', tag, '--repo', repository, '--draft', '--prerelease', '--latest=false',
-      '--target', producerSha, '--title', title, '--notes-file', path.join(assetsRoot, notesName)]);
+      '--target', publishSha, '--title', title, '--notes-file', path.join(assetsRoot, notesName)]);
     release = betaRelease();
     assert(release && release.draft, 'Could not find the expected beta.2 draft.');
   }

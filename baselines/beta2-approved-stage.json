@@ -6,5 +6,6 @@
   "artifact_sha256": "9ae64af580184bbe695f777d01ebe9a1c9d44070d3a889fd45e47a4a0d7cbc4e",
   "checksums_sha256": "2f582d5896236b94a3e2d48e0299083919109115f33a5776b870e22968c89456",
   "dry_run_id": "47167720427",
-  "dry_run_workflow_sha": "602b0c91262657d4810f0f8e29866e51042ecff5"
+  "dry_run_workflow_sha": "602b0c91262657d4810f0f8e29866e51042ecff5",
+  "release_target_sha": "f67c564a8ec24dbe2fe522d622dad13437c376a3"
 }
