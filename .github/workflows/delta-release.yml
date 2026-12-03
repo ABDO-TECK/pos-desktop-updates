@@ -216,6 +216,13 @@ jobs:
           ref: ${{ env.SOURCE_SHA }}
           path: source
           persist-credentials: false
+      # The separately reviewed commit supplies only the public transport observer.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: ABDO-TECK/pos-desktop
+          ref: 74aed5cbb7d80ea24ac39374aca41719574c2f67
+          path: live-harness
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
@@ -234,6 +241,7 @@ jobs:
       - name: Apply beta.2 through the real public feed and verify installed evidence
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
+          Copy-Item -LiteralPath ../live-harness/scripts/verify-beta2-shell-button.mjs -Destination ./scripts/verify-beta2-shell-button.mjs
           ./scripts/verify-beta2-update-ui.ps1 -Mode live -CandidateAssets public-assets
           node ../tooling/scripts/verify-beta2-ui-evidence.mjs live (Join-Path $env:RUNNER_TEMP 'beta2-channel-live/evidence/acceptance.json') public-assets
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
